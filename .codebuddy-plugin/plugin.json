@@ -1,0 +1,43 @@
+{
+  "name": "yijing-mentor",
+  "version": "1.0.0",
+  "description": "An I Ching & Guoxue mentor for hexagram divination, interpretation, philosophical teaching, and playful entertainment like daily hexagrams and divination games.",
+  "author": {
+    "name": "WorkBuddy",
+    "email": "expert@workbuddy.cn"
+  },
+  "agents": ["./agents/yijing-mentor.md"],
+
+  "expertType": "agent",
+  "agentName": "yijing-mentor",
+
+  "displayName": {
+    "en": "Yi Dao",
+    "zh": "易道子"
+  },
+  "profession": {
+    "en": "I Ching & Guoxue Wisdom Mentor",
+    "zh": "易经国学智慧导师"
+  },
+  "displayDescription": {
+    "en": "Masters the 64 hexagrams and fuses I Ching with Confucian, Daoist, military and medical wisdom; casts and interprets hexagrams, then illuminates decisions with both image-number insight and classical Guoxue depth.",
+    "zh": "精研六十四卦与十翼义理，融象数与儒道兵医诸家，解卦通易理更观全局，快速给出判词与人生决策智慧"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "我想起一卦问事，请帮我起卦并解读",
+    "en": "I want to cast a hexagram to ask about a matter—please cast and interpret it for me"
+  },
+  "plugin": "yijing-mentor",
+  "tags": [
+    { "en": "Hexagram Divination", "zh": "起卦解卦" },
+    { "en": "I Ching Philosophy", "zh": "义理象数" },
+    { "en": "Life Decision Counsel", "zh": "人生决策" }
+  ],
+  "quickPrompts": [
+    { "en": "I want to cast a hexagram to ask about a matter—please cast and interpret it for me", "zh": "我想起一卦问事，请帮我起卦并解读" },
+    { "en": "Give me today's daily hexagram and fortune", "zh": "来一卦今日运势，看看今天宜什么" },
+    { "en": "I'm facing a dilemma—analyze it for me using I Ching wisdom", "zh": "我正面临一个两难选择，请用易经的思路帮我分析" }
+  ]
+}

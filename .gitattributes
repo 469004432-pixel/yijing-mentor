@@ -1,0 +1,11 @@
+# Normalize line endings for text files across platforms
+* text=auto eol=lf
+
+*.md text eol=lf
+*.json text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
