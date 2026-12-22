@@ -6,7 +6,8 @@ set -euo pipefail
 
 PKG="yijing-mentor"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WB="${HOME}/.workbuddy"
+# 与 WorkBuddy 官方一致：优先 WORKBUDDY_CONFIG_DIR，未设置才回退到 ~/.workbuddy
+WB="${WORKBUDDY_CONFIG_DIR:-${HOME}/.workbuddy}"
 PLUGINS="${WB}/plugins/marketplaces/my-experts/plugins"
 MARKET_DIR="${WB}/plugins/marketplaces/my-experts/.codebuddy-plugin"
 MARKET="${MARKET_DIR}/marketplace.json"
@@ -76,7 +77,24 @@ with open(market, "w", encoding="utf-8") as f:
 PY
 [ $? -eq 0 ] || exit 1
 
-# 4. 完成
+# 4. 自检：确认包与注册都到位
 printf '\n'
-ok "安装完成！请重启 WorkBuddy，在 专家 → 我的专家 中选择「易道子」。"
+printf '=== 安装自检 ===\n'
+[ -f "${DEST}/.codebuddy-plugin/plugin.json" ] && ok "专家包就位：$DEST/.codebuddy-plugin/plugin.json" || err "专家包缺失"
+python3 - "$MARKET" "$PKG" <<'PY'
+import json, sys
+market, pkg = sys.argv[1], sys.argv[2]
+try:
+    d = json.load(open(market, encoding='utf-8'))
+    hit = [p for p in d.get('plugins', []) if p.get('name') == pkg]
+    print("[OK] marketplace.json 已注册：" + (hit[0].get('source') if hit else "未找到")) if hit else print("[ERR] marketplace.json 中未找到注册条目")
+except Exception as e:
+    print(f"[ERR] 自检失败：{e}")
+PY
+
+# 5. 完成
+printf '\n'
+ok "安装完成！配置目录：$WB"
+printf '请【完全退出并重启 WorkBuddy】（不是新建任务），然后 专家 → 我的专家 → 选择「易道子」。\n'
+printf '若重启后仍看不到，把上面的自检输出发我，我帮你定位。\n'
 printf '\n'
