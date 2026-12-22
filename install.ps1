@@ -7,7 +7,13 @@ $ErrorActionPreference = "Stop"
 $pkgName = "yijing-mentor"
 $srcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-$wbRoot = Join-Path $env:USERPROFILE ".workbuddy"
+# 与 WorkBuddy 官方一致：优先 WORKBUDDY_CONFIG_DIR，未设置才回退到 USERPROFILE\.workbuddy
+if ($env:WORKBUDDY_CONFIG_DIR) {
+    $wbRoot = $env:WORKBUDDY_CONFIG_DIR
+} else {
+    $wbRoot = Join-Path $env:USERPROFILE ".workbuddy"
+}
+Write-Host "[..] 配置目录：$wbRoot" -ForegroundColor Cyan
 $pluginsDir = Join-Path $wbRoot "plugins\marketplaces\my-experts\plugins"
 $marketDir = Join-Path $wbRoot "plugins\marketplaces\my-experts\.codebuddy-plugin"
 $marketFile = Join-Path $marketDir "marketplace.json"
@@ -86,7 +92,29 @@ if (Test-Path $marketFile) {
     Write-Ok "已新建 marketplace.json 并注册"
 }
 
-# 4. 完成
+# 4. 自检：确认包与注册都到位
 Write-Host ""
-Write-Ok "安装完成！请重启 WorkBuddy，在 专家 → 我的专家 中选择「易道子」。"
+Write-Host "=== 安装自检 ===" -ForegroundColor Magenta
+if (Test-Path (Join-Path $destDir ".codebuddy-plugin\plugin.json")) {
+    Write-Ok "专家包就位：$destDir\.codebuddy-plugin\plugin.json"
+} else {
+    Write-Error "专家包缺失，安装失败"; exit 1
+}
+try {
+    $check = Get-Content $marketFile -Raw | ConvertFrom-Json
+    $hit = @($check.plugins | Where-Object { $_.name -eq $pkgName })
+    if ($hit.Count -gt 0) {
+        Write-Ok "marketplace.json 已注册：$($hit[0].source)"
+    } else {
+        Write-Error "marketplace.json 中未找到注册条目"; exit 1
+    }
+} catch {
+    Write-Error "自检失败：$($_.Exception.Message)"; exit 1
+}
+
+# 5. 完成
+Write-Host ""
+Write-Ok "安装完成！配置目录：$wbRoot"
+Write-Host "请【完全退出并重启 WorkBuddy】（不是新建任务），然后 专家 → 我的专家 → 选择「易道子」。" -ForegroundColor Yellow
+Write-Host "若重启后仍看不到，把上面的自检输出发我，我帮你定位。" -ForegroundColor Yellow
 Write-Host ""
