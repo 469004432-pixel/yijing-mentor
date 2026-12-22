@@ -36,7 +36,9 @@
 
 3. 看到 `安装完成` 后重启 WorkBuddy。
 
-> 一键脚本会自动完成：复制专家包到插件目录 + 在 marketplace.json 中注册（已存在则更新版本）。脚本不会删除任何已有文件，只会覆盖同名文件。
+> 一键脚本会自动完成：复制专家包到插件目录 + 在 marketplace.json 中注册（已存在则更新版本），并在结尾打印自检结果。脚本不会删除任何已有文件，只会覆盖同名文件。
+>
+> **配置目录**：脚本优先读取 `WORKBUDDY_CONFIG_DIR` 环境变量，未设置时才用默认的 `~/.workbuddy`（Windows 为 `%USERPROFILE%\.workbuddy`），与 WorkBuddy 官方规则一致。自检输出里的「配置目录」就是实际安装位置。
 
 ---
 
@@ -124,8 +126,18 @@ git clone https://github.com/469004432-pixel/yijing-mentor.git
 
 ## 常见问题
 
-**Q：专家中心里看不到「易道子」？**
-A：九成是第 3 步没做或 JSON 格式坏了。检查 marketplace.json 是否能被 JSON 解析器正常读取（可用 `python3 -m json.tool <文件>` 验证），确认 `source` 路径指向的目录里确实有 `.codebuddy-plugin/plugin.json`。重启 WorkBuddy 后再看。
+**Q：装了之后，专家中心里搜不到「易道子」？**
+A：按下面顺序排查，前两条覆盖了绝大多数情况：
+
+1. **有没有彻底重启 WorkBuddy？** 必须是完全退出程序再打开（不是新建任务、不是刷新窗口）。专家列表只在启动时扫描一次，不重启一定看不到。
+2. **装到了哪个配置目录？** 看一键脚本自检输出里的「配置目录」一行。如果你的 WorkBuddy 设置了 `WORKBUDDY_CONFIG_DIR`，专家必须装到那个目录下才生效；装到默认 `~/.workbuddy` 是看不到的。脚本现在会自动读这个变量，重跑一次即可。
+3. **marketplace.json 注册成功了吗？** 自检应打印 `marketplace.json 已注册：./plugins/yijing-mentor`。若没有，检查该文件是否能被 JSON 解析器读取（`python3 -m json.tool <文件>`），且 `source` 指向的目录里确有 `.codebuddy-plugin/plugin.json`。
+4. **是不是装到了别的机器/别的账号？** 专家是本机安装、对当前 Windows 用户生效，不会同步到别的电脑或账号。别人要在自己的机器上各自跑一遍安装脚本。
+
+> 重要认知：GitHub 仓库只是**源码分发**，它不会自动出现在任何人的 WorkBuddy 专家中心。专家中心只显示「本机已安装并注册」的专家，所以每个人都需要自己安装一次 + 重启。
+
+**Q：为什么我重启了还是看不到？**
+A：把一键脚本末尾「安装自检」的几行输出（配置目录 + 两条 OK）发出来，就能定位是包没到位、注册没写进、还是目录不对。这三行是专门为此设计的。
 
 **Q：一键脚本提示权限不足？**
 A：Windows 用管理员 PowerShell 重试；macOS/Linux 确认对 `~/.workbuddy` 目录有写权限。
